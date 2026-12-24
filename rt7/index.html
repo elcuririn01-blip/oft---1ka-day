@@ -4,20 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Orçamentos · Redes e Telas no Preço Certo</title>
-<meta name="theme-color" content="#152331">
+<meta name="theme-color" content="#132433">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Redes e Telas">
 <meta name="robots" content="noindex,nofollow">
+<script>
+// Abre o endereço dentro do escopo de instalação mesmo em links sem a barra.
+if (location.pathname.endsWith('/rt7')) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
+<link rel="manifest" href="../rt7/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="../rt7/icons/apple-touch-icon.png">
 <link rel="icon" href="../app/icone.svg">
 <link rel="stylesheet" href="../app/vendor/ph-bold.css">
 <link rel="stylesheet" href="../app/oficina-app.css?v=4">
+<link rel="stylesheet" href="../rt7/instalar.css">
+<script defer src="../rt7/instalar.js"></script>
 <script defer src="../app/vendor/pdf.js"></script>
 <!-- A Vercel serve tanto /rt7 quanto /rt7/. Os scripts ficam na pasta rt7 nos dois casos. -->
 <script defer src="../rt7/servicos.js"></script>
 <script defer src="../rt7/propostas.js?v=6"></script>
 </head>
 <body>
-<header><div class="bar"><a href="#inicio" class="brand"><img src="../app/simbolo.svg?v=4" alt="" width="42" height="42"><span>Redes e Telas<small>no <b>Preço</b> Certo</small></span></a><nav aria-label="Menu do aplicativo"></nav><a href="#perfil" id="shop" aria-label="Configurar minha empresa"></a></div></header>
+<header><div class="bar"><a href="#inicio" class="brand"><img src="../app/simbolo.svg?v=4" alt="" width="42" height="42"><span>Redes e Telas<small>no <b>Preço</b> Certo</small></span></a><nav aria-label="Menu do aplicativo"></nav>
+<div class="app-actions">
+<button id="install-app" type="button" hidden><i class="ph-bold ph-download-simple" aria-hidden="true"></i>Instalar app</button>
+<a href="#perfil" id="shop" aria-label="Configurar minha empresa"></a>
+</div></div></header>
+<p id="offline" role="status" hidden>Sem internet. Você pode digitar orçamentos e gerar PDFs.</p>
 <main id="view"><noscript>Ative o JavaScript para montar seus orçamentos.</noscript></main>
 <div id="toast" role="status"></div>
 <dialog id="dialog"></dialog>
+<dialog id="install-guide" aria-labelledby="guide-title">
+  <div class="guide-head">
+    <img src="../rt7/icons/apple-touch-icon.png" width="48" height="48" alt="">
+    <h2 id="guide-title">Instalar o app</h2>
+    <button type="button" class="square" aria-label="Fechar instruções" id="guide-close"><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+  </div>
+  <div id="guide-content"></div>
+  <button type="button" class="secondary" id="copy-app"><i class="ph-bold ph-copy" aria-hidden="true"></i><span aria-live="polite">Copiar link do app</span></button>
+  <input type="text" readonly hidden id="install-address" aria-label="Endereço do aplicativo">
+</dialog>
 </body></html>
 
