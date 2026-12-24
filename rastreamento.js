@@ -1,9 +1,28 @@
 (() => {
   "use strict";
+  // O pixel da UTMify já cuida de PageView, ViewContent e InitiateCheckout.
+  // Interações do quiz vão para o dataLayer e, quando disponível, o pixel Meta.
+  const pending = [];
+  let timer;
+  let attempts = 0;
+  function flush() {
+    if (typeof window.fbq !== "function") {
+      if (!timer && attempts++ < 60) timer = setTimeout(() => { timer = null; flush(); }, 500);
+      return;
+    }
+    while (pending.length) {
+      const [event, fields] = pending.shift();
+      try { window.fbq("trackCustom", event, fields); } catch {}
+    }
+  }
   window.quizEvent = (event, fields = {}) => {
-    (window.dataLayer ||= []).push({event, ...fields});
-    if(typeof window.fbq === "function") {try {window.fbq("trackCustom",event,fields)} catch {}}
+    try {
+      (window.dataLayer ||= []).push({event, ...fields});
+      if (pending.length < 100) pending.push([event, fields]);
+      flush();
+    } catch {} // Uma falha de analytics não pode interromper o quiz.
   };
+
   // Mantém a atribuição mesmo se o CDN atrasar. Não copia respostas ou dados pessoais.
   window.quizCheckout = (href) => {
     if (!href) return "#oferta";
