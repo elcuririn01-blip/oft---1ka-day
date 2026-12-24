@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Acesso reservado</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e40;background:#f4f8fa;min-height:100svh;display:grid;place-items:center;font:17px/1.5 system-ui,sans-serif}main{width:min(420px,90vw);padding:32px 26px;background:white;border:1px solid #dce4eb;border-radius:20px}h1{font-size:1.6rem;line-height:1.16;letter-spacing:-.035em;margin:17px 0 10px}p{margin:0;color:#476173}img{width:48px}
+</style>
+</head>
+<body>
+<main role="status"><img src="../app/simbolo.svg" alt=""><h1>Abrindo o aplicativo…</h1><p>Aguarde um instante.</p></main>
+<script>
+(async function(){
+ const storageKey='acesso:'+location.pathname;
+ const fragment=location.hash.slice(1);
+ const hasKey=fragment.startsWith('k=');
+ const message=(title,text)=>{document.querySelector('h1').textContent=title;document.querySelector('p').textContent=text};
+ const deny=()=>message('Acesso reservado','Use o link completo que você recebeu na área de membros para abrir o aplicativo.');
+ let keyText='';
+ if(hasKey){
+   keyText=fragment.slice(2);
+   history.replaceState(null,'',location.pathname);
+ }else{try{keyText=sessionStorage.getItem(storageKey)||''}catch{}}
+ if(!/^[a-f0-9]{64}$/.test(keyText))return deny();
+ let bytes;
+ try{
+   const res=await fetch('./conteudo.bin',{cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!res.ok)throw Error();
+   bytes=new Uint8Array(await res.arrayBuffer());
+ }catch{return message('Não foi possível carregar o app','Confira a conexão e abra novamente o link completo da área de membros.')}
+ let source;
+ try{
+   const raw=Uint8Array.from(keyText.match(/../g),hex=>parseInt(hex,16));
+   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+   const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
+   source=new TextDecoder().decode(decoded);
+ }catch{return deny()}
+ try{sessionStorage.setItem(storageKey,keyText)}catch{}
+ document.open();
+ document.write(source);
+ document.close();
+})();
+</script>
+</body>
+</html>
