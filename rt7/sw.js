@@ -1,9 +1,9 @@
 // Atualize a versão ao publicar mudanças nos recursos do aplicativo.
 const root = self.registration.scope;
 const prefix = 'redes-telas:' + root + ':';
-const version = prefix + '1';
+const version = prefix + '2';
 const paths = [
-  './', 'manifest.webmanifest', 'instalar.css', 'instalar.js', 'servicos.js', 'propostas.js?v=6',
+  './', 'manifest.webmanifest', 'instalar.css', 'instalar.js', 'servicos.js', 'propostas.js?v=7',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   '../app/icone.svg', '../app/simbolo.svg?v=4', '../app/simbolo.svg', '../app/oficina-app.css?v=4',
   '../app/vendor/ph-bold.css', '../app/vendor/Phosphor-Bold.woff2', '../app/vendor/pdf.js',

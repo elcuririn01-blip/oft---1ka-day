@@ -17,8 +17,17 @@
   let installed = false;
 
   function updateButton() {
-    installButton.hidden = installed || standalone.matches || navigator.standalone === true;
-    if (installButton.hidden && guide.open) guide.close();
+    const ready=standalone.matches || navigator.standalone===true;
+    window.appInstalled=ready;
+    document.body.classList.toggle('locked',!ready);
+    if(ready){
+      guide.close();
+      window.dispatchEvent(new Event('appready'));
+      return;
+    }
+    instructions();
+    installButton.hidden=!installEvent;
+    if(installed)byId('required').textContent='Instalação confirmada. Abra Redes e Telas pelo ícone para começar.';
   }
   updateButton();
   standalone.addEventListener?.('change', updateButton);
@@ -55,7 +64,7 @@
     } else {
       title = 'Instalar o app';
       steps = step('desktop','No Chrome ou Edge, procure o botão <b>Instalar</b> na barra de endereço ou no menu do navegador.') +
-        step('device-mobile','Para instalar no celular, abra o link no Safari do iPhone ou no Chrome do Android e toque em <b>Instalar app</b>.');
+        step('device-mobile','Para instalar no celular, abra o link no Safari do iPhone ou no Chrome do Android e siga as instruções.');
     }
     byId('guide-title').textContent = title;
     byId('guide-content').innerHTML = '<ol>' + steps + '</ol><p>Depois de instalar, abra o app pelo ícone com internet uma vez. Os orçamentos ficam salvos no aparelho e podem não aparecer em outro navegador.</p>';
@@ -75,10 +84,9 @@
         installed = true;
         updateButton();
       }
-    } catch { instructions(); }
+    } catch { instructions(); } finally { updateButton(); }
   });
-  byId('guide-close').addEventListener('click', () => guide.close());
-  window.addEventListener('hashchange', () => { if (guide.open) guide.close(); });
+  guide.addEventListener('cancel',e=>e.preventDefault());
   byId('copy-app').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(appURL.href);

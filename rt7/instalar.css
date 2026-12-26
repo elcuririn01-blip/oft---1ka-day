@@ -38,3 +38,8 @@ body:has(#install-guide[open]){overflow:hidden}
  .bar,main{width:min(92%,calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 20px))}
  nav{padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
 }
+
+.locked > :not(#install-guide),#install-app[hidden]{display:none!important}
+#install-app{justify-content:center}
+#required{line-height:1.5;font-weight:700}
+#memo{min-height:45vh;resize:vertical}

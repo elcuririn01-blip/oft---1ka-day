@@ -11,9 +11,18 @@ const dropdown=(label,key,values,sel)=>`<label>${label}<select name="${key}">${o
 const key='redestelas-propostas-1', statuses=['Em aberto','Enviado','Aprovado','Recusado'];
 const title=(heading,back='inicio')=>`<div class="pageTitle"><a class="square" aria-label="Voltar" href="#${back}">${ic('caret-left')}</a><h1>${heading}</h1></div>`;
 const head=(label,image)=>`<div class="sectionTitle"><h2>${label}</h2>${art(image)}</div>`;
-let data={shop:{name:'',phone:'',city:'',terms:'',guarantee:'',days:'7',logo:''},prices:templates.map(t=>t.slice(3,5)),extras:extraRows.map(r=>r[1]),quotes:[],seq:1};
+let data={shop:{name:'',phone:'',city:'',terms:'',guarantee:'',days:'7',logo:''},prices:templates.map(()=>['','']),extras:extraRows.map(()=>''),customPrices:true,quotes:[],seq:1};
 let work=null, speech=null, timer, notice='', mobileFile=null;
-try{const stored=JSON.parse(localStorage.getItem(key));if(stored?.quotes&&stored?.shop)data=stored}catch{}
+try{const stored=JSON.parse(localStorage.getItem(key));if(stored?.quotes&&stored?.shop){
+ data=stored;
+ if(!data.customPrices){
+  // A versão anterior preenchia a tabela com exemplos sem registrar confirmação.
+  data.prices=data.prices.map((pair,i)=>pair.map((v,j)=>v===templates[i][3+j]?'':v));
+  data.extras=data.extras.map((v,i)=>v===extraRows[i][1]?'':v);
+  data.customPrices=true;
+  data.reviewPrices=true;
+ }
+}}catch{}
 function saveDb(){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{toast('Não foi possível salvar neste navegador. Confira o espaço disponível.');return false}}
 function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('active');clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('active'),4500)}
 const go=hash=>{if(location.hash==='#'+hash)render();else location.hash=hash};
@@ -30,10 +39,12 @@ function dashboard(){
  return `<div class="dash"><section class="workshop">
  <div class="welcome"><div><span class="date">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span>
  <h1>${esc(data.shop.name||'Minha empresa')}</h1></div><a class="square" aria-label="Retornos agendados" href="#retornos">${ic('bell')}${due.length?`<b>${due.length}</b>`:''}</a></div>
- <div class="hero"><div><h2>Orçamento por áudio</h2><p>Fale o serviço e as medidas para montar a proposta.</p>
+ <div class="hero"><div><h2>Orçamento por áudio</h2><p>Dite as medidas e os custos ou use sua tabela.</p>
  <a href="#audio" class="primary">${ic('microphone')} Falar o serviço</a></div>${art('audio')}</div>
  <a class="manual" href="#novo">${ic('note-pencil')} Preencher manualmente</a>
  <div class="stats"><div><small>Orçado no mês</small><b>${fmt(list.reduce((s,o)=>s+totals(o).total,0))}</b></div><div><small>Aprovados</small><b>${list.filter(o=>o.status===2).length} de ${list.length}</b></div></div>
+ <a class="manual" href="#notas">${ic('note-pencil')} Minhas anotações</a>
+ ${data.reviewPrices?'<p class="hint">Confirme sua tabela em Serviços. Valores iguais aos antigos exemplos ficaram em branco. Propostas salvas foram mantidas.</p>':''}
  <h2>Ferramentas</h2>
  <div class="tools">${[['catalogo','Serviços e preços','ferramentas'],['clientes','Clientes','cliente'],['retornos','Retornos','tempo'],['perfil','Minha empresa','rede']].map(([url,l,a])=>`<a href="#${url}">${art(a)}<span>${l}</span></a>`).join('')}</div></section>
  <section class="history">${due.length?`<div class="sectionTitle"><h2>Retornos pendentes</h2><a href="#retornos">Ver todos</a></div>${due.slice(0,3).map(o=>rowLink(o,true)).join('')}`:''}
@@ -61,15 +72,15 @@ function profile(){const s=data.shop;mobileFile=s.logo;
  ${textarea('Condições de pagamento e observações','terms',s.terms)}
  <button class="primary">Salvar dados</button></form>`}
 function catalog(){
- return `${title('Serviços e preços')}<form id="catalog"><div class="panel">${head('Tabela da empresa','ferramentas')}<p class="hint">Os preços iniciais são exemplos. Os acessórios abaixo são cobrados à parte do custo da malha. Ajuste os custos para cada quantidade de referência. As mudanças valem para novos orçamentos.</p>
+ return `${title('Serviços e preços')}<form id="catalog"><div class="panel">${head('Tabela da empresa','ferramentas')}<p class="hint">Preencha apenas os serviços que usa. Deixe em branco para informar depois ou digite 0 para custo zero. Os acessórios abaixo são cobrados à parte do custo da malha. Ajuste os custos para cada quantidade de referência. As mudanças valem para novos orçamentos.</p>
  ${templates.map(([name,unit,q],i)=>`<details class="service"><summary>${name}<small>${String(q).replace('.',',')} ${unit}</small></summary><div class="two">${input('Material (R$)','m'+i,data.prices[i][0],'money')}${input('Mão de obra (R$)','l'+i,data.prices[i][1],'money')}</div></details>`).join('')}</div>
  <div class="panel">${head('Complementos da instalação','rede')}${extraRows.map((r,i)=>input(r[0]+' (R$)','x'+i,data.extras[i],'money')).join('')}</div>
  <button class="primary wide">Salvar preços</button></form>`;
 }
-function voice(){return `${title('Orçamento por áudio')}<div class="panel voice"><div class="sound">${art('audio')}</div><h2>Fale o serviço</h2><p class="hint">Diga o nome do cliente, o serviço e as medidas. Se quiser, informe os custos e a margem de lucro.</p>
+function voice(){return `${title('Orçamento por áudio')}<div class="panel voice"><div class="sound">${art('audio')}</div><h2>Fale o serviço</h2><p class="hint">Diga ou digite “Para Ana, rede de 3 por 2 metros, material 25 reais por metro quadrado, mão de obra 120 reais, deslocamento 30 reais”. Sem preço, usamos sua tabela ou pedimos o valor.</p>
  ${btn('Iniciar gravação','mic','microphone','primary')}<p id="micInfo" role="status" class="hint">A transcrição usa o reconhecimento de voz do navegador. Você também pode digitar abaixo.</p>
  ${textarea('Descrição do pedido','brief','', 'placeholder="Para Ana, rede de proteção na sacada de 3 por 2 metros."')}
- ${btn('Usar exemplo do quiz','fillExample','note-pencil','text')}${btn('Montar orçamento','parse','calculator','primary')}</div>`}
+ ${btn('Testar exemplo','fillExample','note-pencil','text')}${btn('Montar orçamento','parse','calculator','primary')}</div>`}
 function stopSpeech(){if(speech){let r=speech;speech=null;r.onend=r.onresult=r.onerror=null;try{r.abort()}catch{}}}
 function dictate(){
  if(speech){speech.stop();return}
@@ -85,30 +96,36 @@ function dictate(){
  try{r.start();button.innerHTML=ic('stop-circle')+' Parar gravação';info.textContent='Ouvindo…'}catch{stopSpeech();info.textContent=fail}
 }
 const row=(kind,label,price,qty=1)=>({kind,label,qty:String(qty),price:String(price)});
-function packageRows(o,extras={}){
- const i=o.service, t=templates[i],p=data.prices[i],scale=amount(o.qty)/t[2],rs=[];
- const add=(type,l,v)=>rs.push({...row(type,l,round(v)),source:l});
- if(p[0]||i===15)add('mat',i<5?'Rede de proteção':i<10?'Malha mosquiteira':'Materiais • '+t[0],p[0]*scale);
- if(i<10&&o.kit){const j=i<5?0:1;add('mat',j?'Perfis e vedação':'Corda e fixadores',data.extras[j]*amount(o.qty))}
- add('mo',i<5?'Instalação da rede':i<10?'Montagem e instalação':t[0],p[1]*scale);
- if(i<10&&o.trip)add('mo','Deslocamento',data.extras[2]);
- if(i<10&&o.remove)add('mo','Retirada da peça antiga',data.extras[3]);
-
- for(const [type,label] of [['mat','Material'],['mo','Mão de obra']])if(Number.isFinite(extras[type])){for(let j=rs.length-1;j>=0;j--)if(rs[j].kind===type)rs.splice(j,1);add(type,label,extras[type])}
+function packageRows(o){
+ const i=o.service,t=templates[i],p=data.prices[i],q=amount(o.qty),rs=[];
+ function add(kind,label,key,saved,scale=1){
+  const spoken=Number.isFinite(o[key]);
+  const cost=spoken?o[key]:saved;
+  const factor=spoken?(o[key+'Unit']?q:1):scale;
+  const price=Number.isFinite(cost)&&Number.isFinite(factor)&&factor>0?round(cost*factor):'';
+  rs.push({...row(kind,label,price),source:label,origin:spoken?'Pedido':price===''?'Informe o custo':'Tabela',unitRate:spoken&&o[key+'Unit']?cost:null});
+ }
+ if(i!==14||o.mat!=null||p[0]!== '')add('mat',i<5?'Rede de proteção':i<10?'Malha mosquiteira':'Material','mat',p[0],q/t[2]);
+ if(i<10&&o.kit){const j=i<5?0:1;add('mat',j?'Perfis e vedação':'Corda e fixadores','kitCost',data.extras[j],q)}
+ add('mo',i<5?'Instalação da rede':i<10?'Montagem e instalação':t[0],'mo',p[1],q/t[2]);
+ if(o.trip)add('mo','Deslocamento','tripCost',data.extras[2]);
+ if(o.remove)add('mo','Retirada da peça antiga','removeCost',data.extras[3]);
  return rs;
 }
 function fresh(p={}){
  const id=p.id??0,t=templates[id];
- const q=t[1]==='m²'&&p.w&&p.h?round(p.w*p.h):p.qty||t[2];
- const o={id:0,client:p.client||'',phone:p.phone||'',address:p.address||'',name:'',date:today(),reminder:'',status:0,service:id,qty:String(q),margin:String(p.margin??0),notes:p.notes||'',width:String(p.w||(!p.qty&&id===0?3:'')),height:String(p.h||(!p.qty&&id===0?2:'')),kit:p.kit!==false,trip:!!p.trip,remove:!!p.remove};
- Object.assign(o,{mat:p.mat,mo:p.mo});o.rows=packageRows(o,p);return o;
+ const q=t[1]==='m²'&&p.w&&p.h?round(p.w*p.h):p.qty||(t[1]==='un'?1:'');
+ const o={id:0,client:p.client||'',phone:p.phone||'',address:p.address||'',name:'',date:today(),reminder:'',status:0,service:id,qty:String(q),margin:String(p.margin??0),notes:p.notes||'',width:String(p.w||''),height:String(p.h||''),kit:!!p.kit,trip:!!p.trip,remove:!!p.remove};
+ for(const k of ['mat','mo','kitCost','tripCost','removeCost']){o[k]=p[k];o[k+'Unit']=p[k+'Unit']}o.rows=packageRows(o);return o;
 }
 function measure(o){return o.width&&o.height&&templates[o.service][1]==='m²'?`${String(o.width).replace('.',',')} × ${String(o.height).replace('.',',')} m`:`${String(o.qty).replace('.',',')} ${templates[o.service][1]}`}
 function itemEditor(r,i){return `<div class="item" data-i="${i}"><div class="rowTop"><input aria-label="Descrição do item ${i+1}" data-prop="label" value="${esc(r.label)}" maxlength="120" required>${btn('','del:'+i,'trash','square remove').replace('type="button"','type="button" aria-label="Excluir item '+(i+1)+'"')}</div>
- <div class="priceFields"><label>Grupo<select data-prop="kind">${['Material','Mão de obra','Imprevisto'].map((t,j)=>`<option value="${['mat','mo','extra'][j]}" ${r.kind===['mat','mo','extra'][j]?'selected':''}>${t}</option>`).join('')}</select></label>
+ <small class="hint">${r.edits?.price!=null?"Manual":esc(r.origin)}${r.unitRate!=null&&r.edits?.price==null?" · "+fmt(r.unitRate)+"/m²":""}</small><div class="priceFields"><label>Grupo<select data-prop="kind">${['Material','Mão de obra','Imprevisto'].map((t,j)=>`<option value="${['mat','mo','extra'][j]}" ${r.kind===['mat','mo','extra'][j]?'selected':''}>${t}</option>`).join('')}</select></label>
  <label>Qtd.<input inputmode="decimal" data-prop="qty" maxlength="9" value="${esc(String(r.qty).replace(/^(\d+)\.(\d{1,2})$/,'$1,$2'))}" required></label>
  <label>Unitário (R$)<input inputmode="decimal" data-prop="price" maxlength="12" value="${esc(String(r.price).replace(/^(\d+)\.(\d{1,2})$/,'$1,$2'))}" required></label></div></div>`}
 function totalPanel(o){
+ if(!(amount(o.qty)>0))return '<p role="status">Informe as medidas ou a quantidade.</p>';
+ if(o.rows.some(r=>!String(r.price).trim()))return '<p role="status">Preencha os custos em branco para calcular.</p>';
  const t=totals(o);if(!t)return '<p role="alert">Confira os valores e use uma margem entre 0 e 99,99%.</p>';
  return `<dl><div><dt>Material</dt><dd>${fmt(t.mat)}</dd></div><div><dt>Mão de obra</dt><dd>${fmt(t.mo)}</dd></div>${t.extra?`<div><dt>Imprevistos</dt><dd>${fmt(t.extra)}</dd></div>`:''}<div class="total"><dt>Total</dt><dd>${fmt(t.total)}</dd></div></dl>`;
 }
@@ -122,12 +139,12 @@ function editor(o){
  ${o.service===15?input('Descrição do serviço','name',o.name,'text','required'):''}
  ${unit==='m²'?`<div class="two">${input('Largura (m)','width',o.width,'money')}${input('Altura (m)','height',o.height,'money')}</div>`:''}
  ${input('Quantidade ('+unit+')','qty',o.qty,'money','required')}
- ${o.service<10?`<div class="checks">${[['kit',o.service<5?'Corda e fixadores':'Perfis e vedação'],['trip','Deslocamento'],['remove','Retirada da peça antiga']].map(([k,l])=>`<label><input name="${k}" type="checkbox" ${o[k]?'checked':''}>${l}</label>`).join('')}</div>`:''}
- <p class="hint">Confira os custos de referência antes de enviar. Os valores servem para orçamento comercial. A especificação técnica deve ser conferida no local.</p></section>
+ <div class="checks">${[['kit',o.service<5?'Corda e fixadores':'Perfis e vedação'],['trip','Deslocamento'],['remove','Retirada da peça antiga']].filter(([k])=>k!=='kit'||o.service<10).map(([k,l])=>`<label><input name="${k}" type="checkbox" ${o[k]?'checked':''}>${l}</label>`).join('')}</div>
+ <p class="hint">Use o custo total de cada item ou informe quantidade e custo unitário. Digite 0 se não houver custo. Os valores servem para orçamento comercial. A especificação técnica deve ser conferida no local.</p></section>
  <section class="panel">${head('Itens do orçamento','ferramentas')}<div id="items">${o.rows.map(itemEditor).join('')}</div>
  <div class="flex">${btn('Adicionar item','add','plus','secondary')}${btn('Imprevisto','unexpected','warning','secondary')}</div></section></div>
  <aside class="stack"><section class="panel">${head('Valores','calculo')}${input('Margem sobre a venda (%)','margin',o.margin,'money','required')}<p class="hint">A margem é distribuída entre os itens e não aparece para o cliente.</p><div id="calculation" aria-live="polite">${totalPanel(o)}</div><p id="profit" class="hint"></p></section>
- <section class="panel">${textarea('Observações para o cliente','notes',o.notes)}${input('Lembrete de retorno','reminder',o.reminder,'date')}
+ <section class="panel">${textarea('Anotações privadas (fora do PDF)','internal',o.internal||'')}${textarea('Observações para o cliente','notes',o.notes)}${input('Lembrete de retorno','reminder',o.reminder,'date')}
  <button class="primary" type="submit">${ic('check')} Salvar e conferir</button></section></aside></form>`;
 }
 const find=id=>data.quotes.find(o=>o.id===Number(id));
@@ -197,10 +214,10 @@ function refresh(){
 }
 function rebuild(){const y=window.scrollY;view.innerHTML=editor(work);refresh();window.scrollTo(0,y);watchTotal()}
 function saveQuote(o){
- const backup=JSON.stringify(data);
+ const backup=JSON.stringify(data),previousId=o.id;
  if(!o.id){o.id=data.seq++;o.date=today()}
  data.quotes=[structuredClone(o),...data.quotes.filter(x=>x.id!==o.id)];
- if(!saveDb()){data=JSON.parse(backup);return}
+ if(!saveDb()){data=JSON.parse(backup);o.id=previousId;return}
  work=null;go('ver/'+o.id);
 }
 function present(){
@@ -210,11 +227,12 @@ function present(){
  case 'perfil':return profile();
  case 'catalogo':return catalog();
  case 'audio':return voice();
+ case 'notas':return title('Minhas anotações')+'<section class="panel"><label>Bloco privado<textarea rows="12" id="memo" placeholder="Medidas, visitas, pendências…">'+esc(data.memo)+'</textarea></label><p class="hint" id="memoState" role="status">Salvo automaticamente neste aparelho. Não aparece no PDF. Limpar os dados do app apaga as notas.</p></section>';
  case 'novo':case 'editar':case 'exemplo':case 'montar':
  if(route==='editar'&&!find(id))return dashboard();
  if(route!=='montar'||!work){
  work=route==='editar'?structuredClone(find(id)):fresh(route==='exemplo'?{client:'Ana',w:3,h:2,margin:20}:{});
- notice=route==='exemplo'?'Exemplo do quiz com margem de 20%. Confira os custos e ajuste os valores antes de salvar.':'Preços de referência. Confira os custos da sua empresa.'}
+ notice=route==='exemplo'?'Exemplo do quiz com margem de 20%. Confira os custos e ajuste os valores antes de salvar.':'Digite os custos em Itens ou cadastre sua tabela em Serviços.'}
  return editor(work);
  case 'ver':if(find(id))return receipt(find(id));break;
  }
@@ -237,15 +255,15 @@ document.addEventListener('click',e=>{
  switch(action){
  case 'close':dialog.close();break;
  case 'summary':$(el.classList.contains('review')?'#items':'#editor aside').scrollIntoView({block:'start'});break;case 'mic':dictate();break;
- case 'fillExample':stopSpeech();$('[name=brief]').value='Pra Ana, rede de proteção na sacada de três por dois metros, margem de vinte por cento.';break;
+ case 'fillExample':stopSpeech();$('[name=brief]').value='Pra Ana, rede de proteção na sacada de três por dois metros, material 25 reais por metro quadrado, mão de obra 120 reais, deslocamento 30 reais.';break;
  case 'parse':{
  stopSpeech();const str=$('[name=brief]').value.trim();if(!str)return toast('Descreva o serviço ou use o exemplo.');
- const p=parseBrief(str);notice='Confira as medidas, os itens e os preços de referência antes de salvar.';
+ const p=parseBrief(str);notice='Confira os custos do pedido e da tabela. Complete os campos em branco.';
  if(p.id==null){p.id=15;notice='Não reconheci o tipo de serviço. Escolha uma opção ou preencha os itens.'}
  work=fresh(p);if(p.id===15)work.name=str.slice(0,100);go('montar');break}
- case 'add':addItem({...row('mat','',0),custom:true});break;
+ case 'add':addItem({...row('mat','',''),custom:true});break;
  case 'del':{const [removed]=work.rows.splice(+arg,1);if(removed.source)(work.removed??=[]).push(removed.source)}$('#items').innerHTML=work.rows.map(itemEditor).join('');refresh();break;
- case 'unexpected':show('Imprevisto',`<form id="extra">${art('perdas')}${dropdown('Tipo','kind',surprises.map(a=>a[0]),0)}${input('Descrição','description',surprises[0][0],'text','required')}${input('Valor (R$)','value',surprises[0][1],'money','required')}<button class="primary">Adicionar ao orçamento</button></form>`);break;
+ case 'unexpected':show('Imprevisto',`<form id="extra">${art('perdas')}${dropdown('Tipo','kind',surprises.map(a=>a[0]),0)}${input('Descrição','description',surprises[0][0],'text','required')}${input('Valor (R$)','value','','money','required')}<button class="primary">Adicionar ao orçamento</button></form>`);break;
  case 'repeat':{const old=find(arg);work=fresh({client:old.client,phone:old.phone,address:old.address});notice='Confira os dados do cliente.';go('montar');break}
  case 'duplicate':work=structuredClone(o);work.id=0;work.status=0;work.reminder='';notice='Cópia da proposta '+number(o);go('montar');break;
  case 'removeLogo':mobileFile='';$('#logo').src='../app/simbolo.svg';$('#image').value='';break;
@@ -257,6 +275,11 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='memo'){
+  data.memo=e.target.value;
+  $('#memoState').textContent=saveDb()?'Anotações salvas neste aparelho.':'Falha ao salvar. Copie suas anotações antes de sair.';
+  return;
+ }
  const el=e.target;
  if(el.id==='search'){
  const term=plain(el.value);let count=0;
@@ -264,6 +287,7 @@ document.addEventListener('input',e=>{
  $('#noResults').hidden=count>0;return;
  }
  if(!el.closest('#editor'))return;
+ if(el.dataset.prop==='price')el.closest('[data-i]').querySelector('small').textContent=el.value.trim()?'Manual':'Informe o custo';
  if(el.dataset.prop){const r=work.rows[Number(el.closest('[data-i]').dataset.i)];r[el.dataset.prop]=el.value;(r.edits??={})[el.dataset.prop]=el.value}
  else if(el.name&&el.name!=='service')work[el.name]=el.type==='checkbox'?el.checked:el.value;
  refresh();
@@ -274,17 +298,17 @@ document.addEventListener('change',async e=>{
  const file=el.files[0];if(!file)return;
  try{const pic=await createImageBitmap(file);const canvas=document.createElement('canvas');canvas.width=canvas.height=240;const ctx=canvas.getContext('2d');const scale=240/Math.max(pic.width,pic.height),w=pic.width*scale,h=pic.height*scale;ctx.fillStyle='white';ctx.fillRect(0,0,240,240);ctx.drawImage(pic,(240-w)/2,(240-h)/2,w,h);pic.close();mobileFile=canvas.toDataURL('image/png');$('#logo').src=mobileFile}catch{toast('Escolha uma imagem PNG ou JPEG.')}return;
  }
- if(el.closest('#extra')&&k==='kind'){const [l,v]=surprises[+el.value];$('#extra [name=description]').value=l;$('#extra [name=value]').value=v;return}
+ if(el.closest('#extra')&&k==='kind'){const [l,v]=surprises[+el.value];$('#extra [name=description]').value=l;$('#extra [name=value]').value='';return}
  if(!$('#editor')&&current()&&['status','reminder'].includes(k)){const o=current();o[k]=k==='status'?Number(el.value):el.value;if(saveDb()){const y=window.scrollY;view.innerHTML=receipt(o);window.scrollTo(0,y);toast('Alteração salva.')}return}
  if(!el.closest('#editor'))return;
  if(k==='client'){const client=data.quotes.find(o=>o.client===el.value);if(client&&!work.phone){for(const f of ['phone','address'])if(!work[f]){$('[name='+f+']').value=work[f]=client[f]}}return}
  if(!['service','width','height','qty','kit','trip','remove'].includes(k))return;
- if(k==='service'){const n=fresh({id:Number(el.value)});Object.assign(work,{service:n.service,width:n.width,height:n.height,qty:n.qty,name:'',mat:null,mo:null,kit:n.kit,trip:n.trip,remove:n.remove,removed:[]})}
- if(k==='width'||k==='height'){if(!(amount(work.width)>0&&amount(work.height)>0))return;work.qty=String(round(amount(work.width)*amount(work.height)))}
+ if(k==='service'){const n=fresh({id:Number(el.value)});Object.assign(work,{service:n.service,width:n.width,height:n.height,qty:n.qty,name:'',mat:null,mo:null,kitCost:null,tripCost:null,removeCost:null,kit:n.kit,trip:n.trip,remove:n.remove,removed:[]})}
+ if(k==='width'||k==='height'){if(!(amount(work.width)>0&&amount(work.height)>0)){work.qty='';$('[name=qty]').value='';refresh();return;}work.qty=String(round(amount(work.width)*amount(work.height)))}
  if(k==='qty'&&amount(work.qty)!==round(amount(work.width)*amount(work.height))){work.width='';work.height=''}
- if(!(amount(work.qty)>0))return;
+ if(k!=='service'&&!(amount(work.qty)>0)){refresh();return}
  const extras=work.rows.filter(r=>!r.source&&(r.kind==='extra'||r.custom));
- work.rows=packageRows(work,work).filter(r=>!work.removed?.includes(r.source)).map(r=>{const edits=k!=='service'&&work.rows.find(old=>old.source===r.source)?.edits;return edits?{...r,...edits,edits}:r}).concat(extras);
+ work.rows=packageRows(work).filter(r=>!work.removed?.includes(r.source)).map(r=>{const old=k!=='service'&&work.rows.find(old=>old.source===r.source);const edits=old?.edits??(work.id&&old&&!old.origin?{price:old.price,qty:old.qty}:null);return edits?{...r,...edits,edits}:r}).concat(extras);
  if(k==='service')rebuild();
  else {$('#items').innerHTML=work.rows.map(itemEditor).join('');for(const field of ['qty','width','height']){const f=$('[name='+field+']');if(f)f.value=work[field].replace('.',',')}refresh()}
 });
@@ -295,9 +319,10 @@ document.addEventListener('submit',e=>{
  data.shop={...d,logo:mobileFile};if(saveDb()){go('inicio');toast('Dados salvos.')}return
  }
  if(f.id==='catalog'){
- const prices=templates.map((_,i)=>[amount(d['m'+i]),amount(d['l'+i])]),extras=extraRows.map((_,i)=>amount(d['x'+i]));
- if([...prices.flat(),...extras].some(x=>!Number.isFinite(x)))return toast('Confira os preços. Use números positivos ou zero.');
- data.prices=prices;data.extras=extras;if(saveDb()){go('inicio');toast('Tabela de preços salva.')}return
+ const read=v=>v.trim()?amount(v):'';
+ const prices=templates.map((_,i)=>[read(d['m'+i]),read(d['l'+i])]),extras=extraRows.map((_,i)=>read(d['x'+i]));
+ if([...prices.flat(),...extras].some(x=>x!==''&&!Number.isFinite(x)))return toast('Confira os preços. Use números positivos ou zero.');
+ data.reviewPrices=false;data.prices=prices;data.extras=extras;if(saveDb()){go('inicio');toast('Tabela de preços salva.')}return
  }
  if(f.id==='extra'){
  if(!(amount(d.value)>0)||!d.description.trim())return toast('Informe a descrição e um valor maior que zero.');
@@ -312,6 +337,7 @@ document.addEventListener('submit',e=>{
  if(work.id)work.status=0;saveQuote(work);
  }
 });
-window.addEventListener('hashchange',render);render();
+function startApp(){window.addEventListener('hashchange',render);render();navigator.storage?.persist?.().catch(()=>{});}
+if(window.appInstalled)startApp();else window.addEventListener('appready',startApp,{once:true});
 
 

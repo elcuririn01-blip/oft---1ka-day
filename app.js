@@ -209,7 +209,7 @@ const STEPS = [
           Você cobra por m². Mas quanto <span class="warn">sobra de lucro</span> em cada instalação?
         </h1>
         <p class="lede reveal">
-          Faça orçamentos de <strong>rede de proteção e tela mosquiteira</strong> por áudio. O app calcula o material, a mão de obra e a sua margem. Você confere e envia o PDF pelo WhatsApp.
+          Faça orçamentos de <strong>rede de proteção e tela mosquiteira</strong> por áudio. Dite ou digite seus custos e a margem para calcular o preço. Você confere e envia o PDF pelo WhatsApp.
         </p>
         ${antesDepois(true)}
         <div class="reveal"><button class="btn btn--pulse" type="button" data-next>Começar o quiz</button><small class="duration">8 perguntas · Cerca de 1 minuto</small></div>
@@ -486,7 +486,7 @@ const STEPS = [
         </div>
         <div class="checks" data-checks>
           <ul role="list">
-            <li>${okIc()}<span><b>Eles fazem orçamento apenas com um áudio</b></span></li>
+            <li>${okIc()}<span><b>Eles ditam as medidas e os custos no mesmo áudio</b></span></li>
             <li>${okIc()}<span><b>Melhoraram a margem de lucro</b></span></li>
             <li>${okIc()}<span><b>Estão conseguindo mais clientes por conta dos orçamentos profissionais</b></span></li>
             <li>${okIc()}<span><b>Eles cobram mais pelos serviços</b></span></li>
@@ -645,9 +645,9 @@ const STEPS = [
 
         <div class="perks" data-checks>
           <article class="perk c-blue">
-            <div class="perk__top"><p class="perk__stat"><b>1</b><span><strong>áudio</strong><small>com o serviço e as medidas</small></span></p><span class="perk__ic">${ic("mic")}</span></div>
+            <div class="perk__top"><p class="perk__stat"><b>1</b><span><strong>áudio</strong><small>com medidas e custos</small></span></p><span class="perk__ic">${ic("mic")}</span></div>
             <h3>Orçamento automático por áudio</h3>
-            <p>Diga “Tela mosquiteira de correr de dois por um e vinte”. O app calcula <b>2,4 m²</b> e usa os preços da sua tabela. Confira os itens e ajuste o que precisar.</p>
+            <p>Diga “Rede de três por dois metros, material 25 reais por metro quadrado e mão de obra 120 reais”. O custo fica em <b>R$ 270</b>. Você também pode digitar ou usar sua tabela.</p>
           </article>
           <article class="perk c-green">
             <div class="perk__top"><p class="perk__stat"><b>1</b><span><strong>PDF</strong><small>pra mandar no WhatsApp</small></span></p><span class="perk__ic">${ic("wa")}</span></div>
@@ -709,7 +709,7 @@ const STEPS = [
         <div class="feats" data-checks>
           <p class="checks__title">Com o Redes e Telas no Preço Certo você consegue...</p>
           <ul role="list">
-            ${[["mic","Dite o nome do cliente, o tipo de serviço e as medidas. Se preferir, digite.","c-blue"],["grid","Escolha redes, telas ou reparos e ajuste os preços à sua tabela.","c-orange"],["wrench","Separe malha, fixadores e perfis da mão de obra.","c-purple"],["alert","Inclua despesas extras, como a retirada da tela antiga. O total muda na hora.","c-orange"],["file","Gere um PDF com a sua marca, prazo de validade e garantia.","c-red"],["wa","Compartilhe a proposta pelo WhatsApp.","c-green"],["refresh","Agende um retorno para falar com o cliente ou revisar a instalação.","c-blue"]].map(([i, t, cor]) => `<li><span class="feats__ic ${cor}">${ic(i)}</span><span>${t}</span></li>`).join("")}
+            ${[["mic","Dite ou digite cliente, medidas e custos. Guarde anotações privadas por orçamento.","c-blue"],["grid","Escolha redes, telas ou reparos e ajuste os preços à sua tabela.","c-orange"],["wrench","Separe malha, fixadores e perfis da mão de obra.","c-purple"],["alert","Inclua despesas extras, como a retirada da tela antiga. O total muda na hora.","c-orange"],["file","Gere um PDF com a sua marca, prazo de validade e garantia.","c-red"],["wa","Compartilhe a proposta pelo WhatsApp.","c-green"],["refresh","Agende um retorno para falar com o cliente ou revisar a instalação.","c-blue"]].map(([i, t, cor]) => `<li><span class="feats__ic ${cor}">${ic(i)}</span><span>${t}</span></li>`).join("")}
           </ul>
         </div>
 
@@ -748,7 +748,7 @@ const STEPS = [
           ${desconto ? `<span class="offer__off">${desconto}% OFF</span>` : ""}
           <p class="offer__k">Tudo isso de <s>R$ ${CONFIG.precoDe}</s> por apenas</p>
           <p class="offer__price">${preco}</p>
-          <p class="offer__once">Pagamento único · sem mensalidade · sem surpresa</p>
+          <p class="offer__once">Pagamento único · instalação obrigatória do app</p>
           <ul class="offer__stack" role="list">
             ${["Orçamento por áudio", "Calculadora automática", "Gerador de PDF profissional", "Material e mão de obra separados", "Todos os serviços inclusos"].map((t) => `<li><span>${t}</span><em>Incluso</em></li>`).join("")}
           </ul>
@@ -766,7 +766,7 @@ const STEPS = [
 
         <h2 class="pv__h2 reveal">Perguntas frequentes</h2>
         <div class="faq reveal">
-          ${[["Como eu recebo o aplicativo?","Após a confirmação da compra, acesse o link do aplicativo pelo navegador do celular ou computador."],["Preciso instalar alguma coisa?","O app abre no navegador. Os orçamentos ficam salvos naquele navegador e dispositivo. Baixe os PDFs para guardar uma cópia."],["E se eu não puder gravar áudio?","Você pode digitar o pedido ou preencher a proposta à mão. A gravação depende do suporte do navegador e da permissão para usar o microfone."],["Serve pra rede de proteção e tela mosquiteira?","Sim. Você pode orçar redes para janelas e sacadas, telas fixas, de correr e removíveis, trocas de malha e outros serviços. Os valores iniciais são exemplos e você pode cadastrar seus custos."],["E se eu precisar cobrar um extra?","Inclua uma linha em Imprevistos. Por exemplo, se a retirada da rede antiga custa R$ 60, uma proposta de R$ 360 sem margem adicional passa para R$ 420. Confira o total e envie o PDF atualizado."],["O cliente vai ver minha margem?","Não. O PDF mostra os itens com os preços de venda e o total. Os custos internos e a sua margem ficam no app."],["Tem mensalidade?","Não. O pagamento é único e a oferta inclui 7 dias de garantia."]].map(([q, r]) => `<details class="faq__item"><summary>${q}</summary><p>${r}</p></details>`).join("")}
+          ${[["Como eu recebo o aplicativo?","Após a confirmação da compra, acesse o link do aplicativo pelo navegador do celular ou computador."],["Preciso instalar alguma coisa?","Sim. Instale pelo Chrome no Android, Safari no iPhone ou Chrome/Edge no computador e abra pelo ícone. Notas e orçamentos ficam no aparelho. Limpar os dados pode apagá-los. Guarde cópias dos PDFs."],["E se eu não puder gravar áudio?","Você pode digitar o pedido ou preencher a proposta à mão. A gravação depende do suporte do navegador e da permissão para usar o microfone."],["Serve pra rede de proteção e tela mosquiteira?","Sim. Você pode orçar redes para janelas e sacadas, telas fixas, de correr e removíveis, trocas de malha e outros serviços. Cadastre seus custos ou informe os valores em cada pedido."],["E se eu precisar cobrar um extra?","Inclua uma linha em Imprevistos. Por exemplo, se a retirada da rede antiga custa R$ 60, uma proposta de R$ 360 sem margem adicional passa para R$ 420. Confira o total e envie o PDF atualizado."],["O cliente vai ver minha margem?","Não. O PDF mostra os itens com os preços de venda e o total. Os custos internos e a sua margem ficam no app."],["Tem mensalidade?","Não. O pagamento é único e a oferta inclui 7 dias de garantia."]].map(([q, r]) => `<details class="faq__item"><summary>${q}</summary><p>${r}</p></details>`).join("")}
         </div>
 
         <p class="pv__close reveal">Já tem as medidas da próxima instalação? <b>Transforme o pedido em proposta.</b><br><br>Grave o áudio, confira e mande no WhatsApp. O cliente vê o material, vê a mão de obra e entende o que está pagando.<br><br>De <s>R$ ${CONFIG.precoDe}</s> por <b>${preco}</b>, pagamento único, garantia de 7 dias.</p>
